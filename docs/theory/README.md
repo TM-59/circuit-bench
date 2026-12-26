@@ -37,6 +37,7 @@ A voltage error is $\max_n \lvert v_n - v_n^\text{hand} \rvert$ over all nodes, 
 | `test_r2r_ladder` | ladders of 4, 12 and 24 nodes driven by 10 V: the voltage error against $E / 2^{k-1}$ on every node and the source current against $E / R$; all three solved | 10⁻¹²; 10⁻¹²; exact |
 | `test_kcl_and_power_balance` | 200 random connected networks of 3 to 40 nodes with resistors from 10 Ω to 100 kΩ, one grounded and one floating voltage source and two current sources: the largest current-law residual over all nodes, divided by the largest element current, and $\lvert \sum_k (v_{a_k} - v_{b_k}) i_k \rvert / \sum_k \lvert (v_{a_k} - v_{b_k}) i_k \rvert$; all 200 networks solved and compared | 10⁻¹²; 10⁻¹²; exact |
 | `test_rejects_singular_circuits` | four solvable circuits that look risky (a current source in series with a resistor, a node held only by a voltage source, a 0 V source, a source between two non-ground nodes) return 0; a floating node, a node held only by a current source, two sources in parallel, a source across one node, a non-positive, a not-a-number and an infinite resistance, a terminal out of range and fewer than two nodes return $-1$ | exact |
+| `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
 

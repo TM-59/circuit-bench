@@ -8,10 +8,20 @@
 
 enum { MAXN = 48, MAXE = 128 };
 
-/* The larger of m and d, and NaN when d is NaN (fmax would drop it and let a NaN pass). */
+/* The larger of m and d, and NaN when either is NaN (fmax would drop it and let a NaN pass). */
 static double worse(double m, double d)
 {
-    return d <= m ? m : d;
+    return (isnan(m) || isnan(d)) ? NAN : (d <= m ? m : d);
+}
+
+/* worse keeps a NaN held in either argument, so an error seeded with NaN for a refused call stays
+ * NaN after finite values are folded in. */
+static void test_worse_keeps_nan(void)
+{
+    CHECK(isnan(worse(NAN, 1.0)));
+    CHECK(isnan(worse(1.0, NAN)));
+    CHECK(worse(1.0, 2.0) == 2.0);
+    CHECK(worse(2.0, 1.0) == 2.0);
 }
 
 /* Solve with the outputs pre-filled with NaN, so that a refusal or an unwritten value cannot pass;
@@ -248,5 +258,6 @@ int main(void)
     RUN(test_r2r_ladder);
     RUN(test_kcl_and_power_balance);
     RUN(test_rejects_singular_circuits);
+    RUN(test_worse_keeps_nan);
     CHECK_DONE();
 }

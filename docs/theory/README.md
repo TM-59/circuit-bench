@@ -1,0 +1,47 @@
+# Theory handbook
+
+Why the models are correct, from the repository alone: every law and formula the code relies on, each stated in Markdown **with a figure**, its assumptions, a derivation outline or a reference, the place in the code that implements it, and the test that checks it numerically within a stated tolerance.
+
+- Conventions: SI units; node 0 is ground ($v_0 = 0$); every element has two terminals $a$ and $b$, and its current $i$ is counted from $a$ through the element to $b$, so its voltage $v_a - v_b$ and its current follow the passive sign convention (an element with $(v_a - v_b)\,i < 0$ delivers power). A voltage source of value $E$ holds $v_a - v_b = E$; a current source of value $J$ drives $i = J$ from $a$ through itself to $b$.
+- The reference values are solved by hand (series and parallel reduction, a Thevenin equivalent, the voltage halving of a ladder) and written out in the tests independently of `src/circuit.c`.
+- Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+
+## Pages
+
+1. [Modified nodal analysis](01-nodal-analysis.md) — Kirchhoff's laws as one linear system, hand-solved networks, the R–2R ladder, and when the system has a unique solution
+
+## How the pieces depend on each other
+
+```mermaid
+flowchart TD
+    S01["S01 KCL + KVL + Ohm as one linear system: hand-solved networks"] --> S02["S02 R-2R ladder: v_k = E / 2^(k-1)"]
+    S01 --> S03["S03 unique exactly when every node reaches ground and no voltage sources form a loop; KCL and power balance hold"]
+```
+
+## Coverage: statement → page → figure → code → test
+
+| ID | Statement | Page | Figure | Code | Test |
+|---|---|---|---|---|---|
+| S01 | Kirchhoff's current law at every node, Kirchhoff's voltage law through the node voltages and Ohm's law form the linear system $\begin{bmatrix} G & B \\ B^\mathsf{T} & 0 \end{bmatrix} \begin{bmatrix} v \\ j \end{bmatrix} = \begin{bmatrix} s \\ e \end{bmatrix}$; its solution gives the node voltages and source currents found by hand for a divider, a current-driven network, an unbalanced Wheatstone bridge and a floating voltage source | [1](01-nodal-analysis.md) | `figures/bridge.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_hand_solved_networks` |
+| S02 | In an R–2R ladder driven by $E$ the node voltages halve at every step, $v_k = E / 2^{k-1}$, and the source current is $E / R$ | [1](01-nodal-analysis.md) | `figures/ladder.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_r2r_ladder` |
+| S03 | The system has a unique solution exactly when every node is joined to ground by resistors and voltage sources and the voltage sources form no loop; the solution then satisfies Kirchhoff's current law at every node and Tellegen's power balance $\sum_k (v_{a_k} - v_{b_k})\, i_k = 0$ | [1](01-nodal-analysis.md) | `figures/balance.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_kcl_and_power_balance`, `tests/test_circuit.c#test_rejects_singular_circuits` |
+
+## Checks and tolerances
+
+A voltage error is $\max_n \lvert v_n - v_n^\text{hand} \rvert$ over all nodes, divided by the largest hand-solved node voltage; a current error is $\max_k \lvert i_k - i_k^\text{hand} \rvert$ over the voltage sources, divided by the largest hand-solved source current. Every solve starts from outputs filled with NaN, a value that is not a number counts as a failure, and every comparison needs all nodes and all element currents finite.
+
+| Test | What is compared | Tolerance |
+|---|---|---|
+| `test_hand_solved_networks` | four networks (divider, current-driven network, unbalanced Wheatstone bridge, floating voltage source; 10 node voltages and 4 voltage-source currents in all): the voltage error and the current error of each; all four solved | 10⁻¹²; 10⁻¹²; exact |
+| `test_r2r_ladder` | ladders of 4, 12 and 24 nodes driven by 10 V: the voltage error against $E / 2^{k-1}$ on every node and the source current against $E / R$; all three solved | 10⁻¹²; 10⁻¹²; exact |
+| `test_kcl_and_power_balance` | 200 random connected networks of 3 to 40 nodes with resistors from 10 Ω to 100 kΩ, one grounded and one floating voltage source and two current sources: the largest current-law residual over all nodes, divided by the largest element current, and $\lvert \sum_k (v_{a_k} - v_{b_k}) i_k \rvert / \sum_k \lvert (v_{a_k} - v_{b_k}) i_k \rvert$; all 200 networks solved and compared | 10⁻¹²; 10⁻¹²; exact |
+| `test_rejects_singular_circuits` | four solvable circuits that look risky (a current source in series with a resistor, a node held only by a voltage source, a 0 V source, a source between two non-ground nodes) return 0; a floating node, a node held only by a current source, two sources in parallel, a source across one node, a non-positive, a not-a-number and an infinite resistance, a terminal out of range and fewer than two nodes return $-1$ | exact |
+
+## Public functions that state no law
+
+These are plumbing; they appear here so that the check can tell "not a law" from "forgotten".
+
+| Function | What it is |
+|---|---|
+| `src/svg.c#svg_plot` | writes the line and point charts of this handbook (`make theory-figs`) |

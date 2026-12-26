@@ -14,6 +14,16 @@ static double worse(double m, double d)
     return d <= m ? m : d;
 }
 
+/* worse keeps a NaN held in either argument, so an error seeded with NaN for a refused call stays
+ * NaN after finite values are folded in. */
+static void test_worse_keeps_nan(void)
+{
+    CHECK(isnan(worse(NAN, 1.0)));
+    CHECK(isnan(worse(1.0, NAN)));
+    CHECK(worse(1.0, 2.0) == 2.0);
+    CHECK(worse(2.0, 1.0) == 2.0);
+}
+
 /* Solve with the outputs pre-filled with NaN, so that a refusal or an unwritten value cannot pass;
  * *finite is 1 when every node voltage and element current is finite. */
 static int solve(int nodes, const Element *el, int count, double *v, double *cur, int *finite)
@@ -248,5 +258,6 @@ int main(void)
     RUN(test_r2r_ladder);
     RUN(test_kcl_and_power_balance);
     RUN(test_rejects_singular_circuits);
+    RUN(test_worse_keeps_nan);
     CHECK_DONE();
 }

@@ -33,9 +33,9 @@ A voltage error is $\max_n \lvert v_n - v_n^\text{hand} \rvert$ over all nodes, 
 
 | Test | What is compared | Tolerance |
 |---|---|---|
-| `test_hand_solved_networks` | four networks (divider, current-driven network, unbalanced Wheatstone bridge, floating voltage source; 10 node voltages and 4 voltage-source currents in all): the voltage error and the current error of each; all four solved | $10^{-12}$; $10^{-12}$; exact |
-| `test_r2r_ladder` | ladders of 4, 12 and 24 nodes driven by 10 V: the voltage error against $E / 2^{k-1}$ on every node and the source current against $E / R$; all three solved | $10^{-12}$; $10^{-12}$; exact |
-| `test_kcl_and_power_balance` | 200 random connected networks of 3 to 40 nodes with resistors from 10 Ω to 100 kΩ, one grounded and one floating voltage source and two current sources: the largest current-law residual over all nodes, divided by the largest element current, and $\lvert \sum_k (v_{a_k} - v_{b_k}) i_k \rvert / \sum_k \lvert (v_{a_k} - v_{b_k}) i_k \rvert$; all 200 networks solved and compared | $10^{-12}$; $10^{-12}$; exact |
+| `test_hand_solved_networks` | four networks (divider, current-driven network, unbalanced Wheatstone bridge, floating voltage source; 10 node voltages and 4 voltage-source currents in all): the voltage error and the current error of each; all four solved | 10⁻¹²; 10⁻¹²; exact |
+| `test_r2r_ladder` | ladders of 4, 12 and 24 nodes driven by 10 V: the voltage error against $E / 2^{k-1}$ on every node and the source current against $E / R$; all three solved | 10⁻¹²; 10⁻¹²; exact |
+| `test_kcl_and_power_balance` | 200 random connected networks of 3 to 40 nodes with resistors from 10 Ω to 100 kΩ, one grounded and one floating voltage source and two current sources: the largest current-law residual over all nodes, divided by the largest element current, and $\lvert \sum_k (v_{a_k} - v_{b_k}) i_k \rvert / \sum_k \lvert (v_{a_k} - v_{b_k}) i_k \rvert$; all 200 networks solved and compared | 10⁻¹²; 10⁻¹²; exact |
 | `test_rejects_singular_circuits` | four solvable circuits that look risky (a current source in series with a resistor, a node held only by a voltage source, a 0 V source, a source between two non-ground nodes) return 0; a floating node, a node held only by a current source, two sources in parallel, a source across one node, a non-positive, a not-a-number and an infinite resistance, a terminal out of range and fewer than two nodes return $-1$ | exact |
 
 ## Public functions that state no law

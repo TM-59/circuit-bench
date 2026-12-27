@@ -11,6 +11,7 @@ Why the models are correct, from the repository alone: every law and formula the
 
 1. [Modified nodal analysis](01-nodal-analysis.md) — Kirchhoff's laws as one linear system, hand-solved networks, the R–2R ladder, and when the system has a unique solution
 2. [RC and RL transients](02-transients.md) — the exponential with time constant $RC$ or $L/R$, and the error of the trapezoidal rule
+3. [Thevenin and Norton equivalents](03-equivalents.md) — any network seen from two nodes as one source and one resistance
 
 ## How the pieces depend on each other
 
@@ -20,6 +21,9 @@ flowchart TD
     S01 --> S03["S03 unique exactly when every node reaches ground and no voltage sources form a loop; KCL and power balance hold"]
     S01 --> S04["S04 RC and RL: one exponential with tau = RC or L/R"]
     S04 --> S05["S05 trapezoidal rule: largest error (h/tau)^2 / 12e"]
+    S03 --> S06["S06 Thevenin: i = Vth / (Rth + RL) for every load"]
+    S06 --> S07["S07 Norton: Vth = Rth In"]
+    S06 --> S04
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -31,6 +35,8 @@ flowchart TD
 | S03 | The system has a unique solution exactly when every node is joined to ground by resistors and voltage sources and the voltage sources form no loop; the solution then satisfies Kirchhoff's current law at every node and Tellegen's power balance $\sum_k (v_{a_k} - v_{b_k})\, i_k = 0$ | [1](01-nodal-analysis.md) | `figures/balance.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_kcl_and_power_balance`, `tests/test_circuit.c#test_rejects_singular_circuits` |
 | S04 | $v_C = E + (v_0 - E)\,e^{-t/RC}$ and $i_L = E/R + (i_0 - E/R)\,e^{-tR/L}$; with one capacitor in a resistive circuit $R$ is the resistance it sees | [2](02-transients.md) | `figures/transient.svg` | `src/transient.c#transient_run` | `tests/test_transient.c#test_rc_exponential`, `tests/test_transient.c#test_rl_exponential`, `tests/test_transient.c#test_rc_network` |
 | S05 | The trapezoidal rule turns a capacitor into a resistor $h/2C$ and an inductor into a resistor $2L/h$, each with a current source; its largest error on the exponential is $(h/\tau)^2 / 12e$ | [2](02-transients.md) | `figures/trapezoidal.svg` | `src/transient.c#transient_run` | `tests/test_transient.c#test_trapezoidal_order` |
+| S06 | Between two nodes a circuit with a unique solution acts on every load like the open-circuit voltage $V_\text{th}$ in series with the resistance $R_\text{th}$ left when all sources are zero: $i = V_\text{th} / (R_\text{th} + R_L)$ | [3](03-equivalents.md) | `figures/thevenin.svg` | `src/equivalent.c#thevenin_equivalent` | `tests/test_equivalent.c#test_ports_by_hand`, `tests/test_equivalent.c#test_load_current` |
+| S07 | For $R_\text{th} > 0$ it also acts like the short-circuit current $I_\text{n}$ in parallel with $R_\text{th}$, and $V_\text{th} = R_\text{th} I_\text{n}$ | [3](03-equivalents.md) | `figures/norton.svg` | `src/equivalent.c#norton_equivalent` | `tests/test_equivalent.c#test_ports_by_hand`, `tests/test_equivalent.c#test_norton` |
 
 ## Checks and tolerances
 
@@ -45,6 +51,10 @@ A voltage error is $\max_n \lvert v_n - v_n^\text{hand} \rvert$ over all nodes, 
 | `test_rc_exponential`, `test_rl_exponential`, `test_rc_network` | 200 random circuits each, 2000 steps over five time constants: the waveform against the exponential at all 2001 times, over the sum of the initial and final size | 10⁻⁶ |
 | `test_trapezoidal_order` | $h = \tau/20$ to $\tau/640$: order of the largest error at each halving against 2; the error against $(h/\tau)^2 / 12e$ from $\tau/40$ on | 0.02; 1 % |
 | `test_transient_refuses` | a good circuit runs; nine bad durations, step counts and stores return $-1$ | exact |
+| `test_ports_by_hand` | four ports: $V_\text{th}$, $R_\text{th}$, $I_\text{n}$ and $R_\text{n}$ against the values found by series and parallel reduction | 10⁻¹² relative |
+| `test_load_current` | 200 random networks of 3 to 40 nodes, a random port each, 7 loads from 1 Ω to 1 MΩ: the current in the full network against the equivalent, over the largest node voltage divided by $R_\text{th} + R_L$ | 10⁻¹⁰ |
+| `test_norton` | 200 random ports: $R_\text{n} I_\text{n}$ against $V_\text{th}$, and the voltage across 1 kΩ, over the largest node voltage | 10⁻¹⁰ |
+| `test_equivalent_refuses` | five bad ports return $-1$; the terminals of an ideal source have $R_\text{th} = 0$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

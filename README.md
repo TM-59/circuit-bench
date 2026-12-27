@@ -37,6 +37,18 @@ What `make test` compares with theory (measured on the current code):
 | 600 random RC and RL circuits, 2000 steps over $5\tau$ | within $1.9 \times 10^{-7}$ of the initial and final size | the exponential | 10⁻⁶ |
 | Largest error for $h = \tau/40$ to $\tau/640$ | within 0.007 % | $(h/\tau)^2 / 12e$ | 1 % |
 
+### Thevenin and Norton equivalents
+
+Seen from two nodes, any network of resistors and sources acts on a load like one voltage source $V_\text{th}$ with a series resistance $R_\text{th}$, or like one current source $I_\text{n} = V_\text{th} / R_\text{th}$ with $R_\text{th}$ in parallel. `thevenin_equivalent` and `norton_equivalent` find both by solving the network ([src/equivalent.c](src/equivalent.c), theory in [docs/theory/03-equivalents.md](docs/theory/03-equivalents.md)).
+
+![Load current of the Wheatstone bridge with the full network and with the equivalent](docs/theory/figures/thevenin.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| Four ports: $V_\text{th}$, $R_\text{th}$, $I_\text{n}$ | within $2.0 \times 10^{-16}$ | solved by hand | 10⁻¹² |
+| 200 random networks of 3 to 40 nodes, 7 loads each: current with the full network | within $4.1 \times 10^{-12}$ of the largest node voltage over $R_\text{th} + R_L$ | $V_\text{th} / (R_\text{th} + R_L)$ | 10⁻¹⁰ |
+| The same networks: $R_\text{n} I_\text{n}$ | within $1.8 \times 10^{-14}$ of the largest node voltage | $V_\text{th}$ | 10⁻¹⁰ |
+
 ## Running
 
 ```sh
@@ -51,7 +63,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Electrical circuits and power electronics: Modified nodal analysis solver, Thevenin and Norton equivalents, Maximum power transfer, Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
+Electrical circuits and power electronics: Maximum power transfer, Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
 
 ## License
 

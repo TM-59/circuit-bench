@@ -20,7 +20,7 @@ where $V_\text{th}$ is the voltage $v_a - v_b$ without a load and $R_\text{th}$ 
 
 **Code.** `thevenin_equivalent` in `src/equivalent.c` solves the network twice: as it is, and with its sources at zero and 1 A driven through the port.
 
-**Check.** `test_ports_by_hand`: $V_\text{th}$, $R_\text{th}$ and $I_\text{n}$ of four ports, found by series and parallel reduction, are reproduced within $10^{-12}$ relative. `test_load_current`: for 200 random networks of 3 to 40 nodes, a random port each and loads from 1 Ω to 1 MΩ, the current through the load in the full network and $V_\text{th} / (R_\text{th} + R_L)$ differ by at most $10^{-10}$ of the largest node voltage over $R_\text{th} + R_L$.
+**Check.** `test_ports_by_hand`: $V_\text{th}$, $R_\text{th}$ and $I_\text{n}$ of four ports, found by series and parallel reduction, are reproduced within $10^{-12}$ relative. `test_load_current`: for 200 random networks of 3 to 40 nodes, a random port each and loads from 1 Ω to 1 MΩ, the current through the load in the full network and $V_\text{th} / (R_\text{th} + R_L)$ differ by at most $10^{-10}$ of the largest node voltage over $R_\text{th} + R_L$. Measured: the ports within $2.0 \times 10^{-16}$, the load currents within $4.1 \times 10^{-12}$.
 
 ## S07 — Norton: the same port as a current source
 
@@ -40,4 +40,4 @@ The possible pairs of voltage and current at the port lie on the straight line f
 
 **Code.** `norton_equivalent` in `src/equivalent.c` measures $I_\text{n}$ through a voltage source of 0 V between $a$ and $b$, not from $V_\text{th}$.
 
-**Check.** `test_norton`: for 200 random ports $R_\text{n} I_\text{n}$ equals $V_\text{th}$ and the voltage across 1 kΩ of the Norton equivalent equals that in the full network within $10^{-10}$ of the largest node voltage; `test_ports_by_hand` compares $I_\text{n}$ with the short-circuit currents found by hand. `test_equivalent_refuses`: equal, missing and undetermined nodes are refused, and so is a short circuit across an ideal source, whose Thevenin resistance is exactly 0.
+**Check.** `test_norton`: for 200 random ports $R_\text{n} I_\text{n}$ equals $V_\text{th}$ and the voltage across 1 kΩ of the Norton equivalent equals that in the full network within $10^{-10}$ of the largest node voltage; `test_ports_by_hand` compares $I_\text{n}$ with the short-circuit currents found by hand. `test_equivalent_refuses`: equal, missing and undetermined nodes are refused, and so is a short circuit across an ideal source, whose Thevenin resistance is exactly 0. Measured: $R_\text{n} I_\text{n}$ within $1.8 \times 10^{-14}$, the load voltage within $2.5 \times 10^{-15}$.

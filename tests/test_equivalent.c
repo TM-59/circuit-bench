@@ -63,20 +63,22 @@ static double through(int n, const Element *el, int count, Element extra, double
     return cur[count];
 }
 
-/* A random network of helpers.h and a port of it with resistance between its nodes. */
+/* A random network of helpers.h and a port of it with resistance between its nodes. Voltage sources
+ * alone between a and b fix the voltage and allow no short circuit; in a network of 3 nodes they can
+ * join every pair, so each attempt draws a new network. */
 static int random_port(Element *el, int *count, int *a, int *b)
 {
-    int n = 3 + pick(38);
-    *count = random_network(n, el);
-    double v[MAXN], cur[MAXE], rth, vth;
-    do {
+    for (;;) {
+        int n = 3 + pick(38);
+        double vth, rth;
+        *count = random_network(n, el);
         *a = pick(n);
         *b = pick(n - 1);
         *b += *b >= *a;
-        /* Voltage sources alone between a and b: a load current is fixed, no short is possible. */
-    } while (mna_solve(n, el, *count, v, cur) == 0 &&
-             thevenin_equivalent(n, el, *count, *a, *b, &vth, &rth) == 0 && rth < 1e-6);
-    return n;
+        if (thevenin_equivalent(n, el, *count, *a, *b, &vth, &rth) != 0 || rth >= 1e-6) {
+            return n;
+        }
+    }
 }
 
 /* S06: the load current with the full network and with the equivalent. */

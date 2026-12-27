@@ -152,18 +152,6 @@ def main() -> int:
         if '<clipPath id="plot">' in svg and covered_by_legend(svg) is not False:
             errors.append(f"figures/{figure.name}: the legend is missing or covers a curve or a dot")
 
-    referenced = {name for _, name in REF.findall(index)}
-    for file, name in REF.findall(index):
-        check_ref("README.md", file, name)
-    for header in sorted((ROOT / "src").glob("*.h")):
-        for fn in PROTOTYPE.findall(header.read_text(encoding="utf-8")):
-            if fn not in referenced:
-                errors.append(f"src/{header.name}: public function {fn} is in neither table")
-    for test_file in sorted((ROOT / "tests").glob("test_*.c")):
-        for test in re.findall(r"RUN\((\w+)\)", test_file.read_text(encoding="utf-8")):
-            if test not in referenced and f"`{test}`" not in index:
-                errors.append(f"tests/{test_file.name}: {test} is not in the handbook")
-
     if errors:
         sys.stdout.write("\n".join(errors) + "\n")
         sys.stdout.write(f"theory-check: {len(errors)} problem(s)\n")

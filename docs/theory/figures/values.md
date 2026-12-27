@@ -16,3 +16,12 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | trapezoidal.svg | h = tau / 1280 | error 1.8711e-08, (h / tau)^2 / 12e = 1.8711e-08 |
 | thevenin.svg | bridge seen from its middle | Vth = 5.000000000000 V, Rth = 141.666666667 ohm (hand 425/3 = 141.666666667); 21 loads within 1.5e-14 of the short-circuit current |
 | norton.svg | bridge seen from its middle | In = 35.294117647 mA (hand 3/85 A = 35.294117647 mA), Rn = 141.666666667 ohm |
+| load-power.svg | bridge, load in the middle | peak at 141.666667 ohm (Rth = 141.666667), 44.117647059 mW (Vth^2 / 4 Rth = 44.117647059 mW) |
+| power-curve.svg | load of 50 ohm on 50 ohm | power 1.000000 of the maximum, efficiency 0.500000 |
+| power-curve.svg | load of 5000 ohm on 50 ohm | power 0.039212 of the maximum, efficiency 0.990099 |
+| sallen-key.svg | designed for 1 kHz and Q = 0.500000 | circuit: fc = 1000.000000000 Hz, Q = 0.500000000; -6.0206 dB at fc, -80.0009 dB at 100 fc |
+| sallen-key.svg | designed for 1 kHz and Q = 0.707107 | circuit: fc = 1000.000000000 Hz, Q = 0.707106781; -3.0103 dB at fc, -80.0000 dB at 100 fc |
+| sallen-key.svg | designed for 1 kHz and Q = 3.000000 | circuit: fc = 1000.000000000 Hz, Q = 3.000000000; 9.5424 dB at fc, -79.9992 dB at 100 fc |
+| ac-power.svg | 1 V, 100 ohm + j100 ohm | P = 2.500000 mW, Q = 2.500000 mvar, S = 3.535534 mVA, power factor 0.707107; average of the waveform 2.499949 mW |
+| power-factor.svg | 3 ohm + j4 ohm, C = 0 of Q / (omega V^2) = 509.295818 uF | power factor 0.600000, current 1.000000 of that without C |
+| power-factor.svg | 3 ohm + j4 ohm, C = 1 of Q / (omega V^2) = 509.295818 uF | power factor 1.000000, current 0.600000 of that without C |

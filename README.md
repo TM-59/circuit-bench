@@ -49,6 +49,18 @@ Seen from two nodes, any network of resistors and sources acts on a load like on
 | 200 random networks of 3 to 40 nodes, 7 loads each: current with the full network | within $4.1 \times 10^{-12}$ of the largest node voltage over $R_\text{th} + R_L$ | $V_\text{th} / (R_\text{th} + R_L)$ | 10⁻¹⁰ |
 | The same networks: $R_\text{n} I_\text{n}$ | within $1.8 \times 10^{-14}$ of the largest node voltage | $V_\text{th}$ | 10⁻¹⁰ |
 
+### Maximum power transfer
+
+A load takes $P = V_\text{th}^2 R_L / (R_\text{th} + R_L)^2$, the most at $R_L = R_\text{th}$, where half of the power of the source is lost inside it. `peak_load` finds that load by sweeping it over the full network, without the equivalent ([src/power.c](src/power.c), theory in [docs/theory/04-maximum-power.md](docs/theory/04-maximum-power.md)).
+
+![Power taken by a load in the middle of the bridge](docs/theory/figures/load-power.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 200 random networks: load at the peak of the sweep | within $6.8 \times 10^{-7}$ | $R_\text{th}$ | 0.1 % |
+| The same: height of the peak | within $4.0 \times 10^{-13}$ | $V_\text{th}^2 / 4R_\text{th}$ | 10⁻⁶ |
+| 1000 random sources and loads: power and efficiency | within $1.2 \times 10^{-14}$ | $4x/(1+x)^2$, $x/(1+x)$ | 10⁻¹² |
+
 ## Running
 
 ```sh
@@ -63,7 +75,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Electrical circuits and power electronics: Maximum power transfer, Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
+Electrical circuits and power electronics: Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
 
 ## License
 

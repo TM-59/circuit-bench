@@ -20,7 +20,7 @@ which is largest at $R_L = R_\text{th}$, where it is $V_\text{th}^2 / 4R_\text{t
 
 **Code.** `load_power` in `src/power.c` solves the network with the load; `peak_load` sweeps the load over twelve decades and narrows the interval around the best one. Neither uses the equivalent.
 
-**Check.** `test_peak_at_rth`: for 200 random networks of 3 to 40 nodes and a random port with $\lvert V_\text{th} \rvert > 0.1$ V the peak of the sweep lies within 0.1 % of the $R_\text{th}$ of `thevenin_equivalent` and its height within $10^{-6}$ of $V_\text{th}^2 / 4R_\text{th}$. `test_no_load_takes_more`: 20 other loads on each of 200 ports take no more than that, to $10^{-8}$.
+**Check.** `test_peak_at_rth`: for 200 random networks of 3 to 40 nodes and a random port with $\lvert V_\text{th} \rvert > 0.1$ V the peak of the sweep lies within 0.1 % of the $R_\text{th}$ of `thevenin_equivalent` and its height within $10^{-6}$ of $V_\text{th}^2 / 4R_\text{th}$. `test_no_load_takes_more`: 20 other loads on each of 200 ports take no more than that, to $10^{-8}$. Measured: the load within $6.8 \times 10^{-7}$, the height within $4.0 \times 10^{-13}$, no other load above it.
 
 ## S09 — The curve around the peak, and its efficiency
 
@@ -44,4 +44,4 @@ of its power: only half at the peak.
 
 **Code.** `load_power` in `src/power.c`.
 
-**Check.** `test_power_curve`: for 1000 random sources and loads with $x$ from 0.01 to 100 the power, its symmetry and the efficiency agree with the formulas within $10^{-12}$. `test_power_refuses`: a load that is not a positive finite resistance, a missing node, an ideal source and a network without a source are refused.
+**Check.** `test_power_curve`: for 1000 random sources and loads with $x$ from 0.01 to 100 the power, its symmetry and the efficiency agree with the formulas within $10^{-12}$. `test_power_refuses`: a load that is not a positive finite resistance, a missing node, an ideal source and a network without a source are refused. Measured: power within $8.4 \times 10^{-16}$, efficiency within $1.2 \times 10^{-14}$.

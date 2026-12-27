@@ -16,3 +16,6 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | trapezoidal.svg | h = tau / 1280 | error 1.8711e-08, (h / tau)^2 / 12e = 1.8711e-08 |
 | thevenin.svg | bridge seen from its middle | Vth = 5.000000000000 V, Rth = 141.666666667 ohm (hand 425/3 = 141.666666667); 21 loads within 1.5e-14 of the short-circuit current |
 | norton.svg | bridge seen from its middle | In = 35.294117647 mA (hand 3/85 A = 35.294117647 mA), Rn = 141.666666667 ohm |
+| load-power.svg | bridge, load in the middle | peak at 141.666667 ohm (Rth = 141.666667), 44.117647059 mW (Vth^2 / 4 Rth = 44.117647059 mW) |
+| power-curve.svg | load of 50 ohm on 50 ohm | power 1.000000 of the maximum, efficiency 0.500000 |
+| power-curve.svg | load of 5000 ohm on 50 ohm | power 0.039212 of the maximum, efficiency 0.990099 |

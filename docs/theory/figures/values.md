@@ -22,3 +22,6 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | sallen-key.svg | designed for 1 kHz and Q = 0.500000 | circuit: fc = 1000.000000000 Hz, Q = 0.500000000; -6.0206 dB at fc, -80.0009 dB at 100 fc |
 | sallen-key.svg | designed for 1 kHz and Q = 0.707107 | circuit: fc = 1000.000000000 Hz, Q = 0.707106781; -3.0103 dB at fc, -80.0000 dB at 100 fc |
 | sallen-key.svg | designed for 1 kHz and Q = 3.000000 | circuit: fc = 1000.000000000 Hz, Q = 3.000000000; 9.5424 dB at fc, -79.9992 dB at 100 fc |
+| ac-power.svg | 1 V, 100 ohm + j100 ohm | P = 2.500000 mW, Q = 2.500000 mvar, S = 3.535534 mVA, power factor 0.707107; average of the waveform 2.499949 mW |
+| power-factor.svg | 3 ohm + j4 ohm, C = 0 of Q / (omega V^2) = 509.295818 uF | power factor 0.600000, current 1.000000 of that without C |
+| power-factor.svg | 3 ohm + j4 ohm, C = 1 of Q / (omega V^2) = 509.295818 uF | power factor 1.000000, current 0.600000 of that without C |

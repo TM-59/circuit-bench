@@ -73,6 +73,18 @@ A load takes $P = V_\text{th}^2 R_L / (R_\text{th} + R_L)^2$, the most at $R_L =
 | The same: gain there over the gain far below | within $1.2 \times 10^{-11}$ | $Q$ of the design formula | 10⁻⁹ |
 | 1000 random filters and frequencies: $H$ | within $4.3 \times 10^{-13}$ | the transfer function | 10⁻⁹ |
 
+### AC power and the power factor
+
+With phasors the average power of a load is $P = S\cos\theta$ and the power that only flows back and forth $Q = S\sin\theta$. A capacitor $C = (Q - P\tan\theta') / \omega V^2$ in parallel raises the power factor to $\cos\theta'$ and lowers the source current ([src/ac_power.c](src/ac_power.c), theory in [docs/theory/06-ac-power.md](docs/theory/06-ac-power.md)).
+
+![Voltage, current and power of an inductive load over two periods](docs/theory/figures/ac-power.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 160 simulated loads: averages over one period | within 0.0023 % of $S$ | $P$, $Q$, $S$ and power factor of the phasors | 0.1 % |
+| Example 7.4 of Fiore, *AC Electrical Circuit Analysis* | 3.028 VA, 2.214 W, 2.065 var | 3.03 VA, 2.22 W, 2.07 var (printed) | 0.5 % |
+| 200 random loads corrected with a capacitor: power factor | within $4.5 \times 10^{-16}$ | the target | 10⁻⁹ |
+
 ## Running
 
 ```sh
@@ -87,7 +99,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Electrical circuits and power electronics: AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
+Electrical circuits and power electronics: Buck converter averaged model, Three-phase power, Transmission line reflections.
 
 ## License
 

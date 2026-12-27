@@ -12,7 +12,7 @@ The power factor is $P/S = \cos\theta$. In phasors $P + jQ = \tfrac12 \underline
 
 ![Voltage, current and power of an inductive load over two periods](figures/ac-power.svg)
 
-*Figure: voltage, current and power of 100 Ω in series with 100 Ω of inductive reactance at 1 V amplitude, two periods in the steady state: `transient_run` (dots) and the phasors of `ac_solve` (lines). The power is negative while the inductor returns energy; its average is the dashed line of `ac_power`.*
+*Figure: voltage, current and power of 100 Ω in series with 100 Ω of inductive reactance at 1 V amplitude, two periods in the steady state: `transient_run` (dots) and the phasors of `ac_solve` (lines). The power is negative while the inductor returns energy; its average is the black line, from `ac_power`.*
 
 **Assumptions and where they break.** Everything is linear and driven at one frequency for long enough that the start has died away. The current of a rectifier is not a sine: then $P/S$ is smaller than the cosine of any angle in this picture, because the harmonics add to $I$ but not to $P$.
 
@@ -20,7 +20,7 @@ The power factor is $P/S = \cos\theta$. In phasors $P + jQ = \tfrac12 \underline
 
 **Code.** `ac_power` in `src/ac_power.c` from the phasors of `ac_solve` in `src/ac.c`.
 
-**Check.** `test_time_averages`: 160 random loads of four kinds (R–L, R–C, R in series with R ∥ L, R–L parallel to R–C) are simulated by `transient_run` with 400 steps per period; after 100 periods the averages over one period and the phasor results for $P$, $Q$, $S$ and the power factor agree within 0.1 % of $S$. `test_textbook_example`: example 7.4 of Fiore is reproduced within 0.5 %, the rounding of its three printed digits.
+**Check.** `test_time_averages`: 160 random loads of four kinds (R–L, R–C, R in series with R ∥ L, R–L parallel to R–C) are simulated by `transient_run` with 400 steps per period; after 100 periods the averages over one period and the phasor results for $P$, $Q$, $S$ and the power factor agree within 0.1 % of $S$. Measured: 0.0023 %. `test_textbook_example`: example 7.4 of Fiore is reproduced within 0.5 %, the rounding of its three printed digits.
 
 ## S13 — Correcting the power factor with a capacitor
 
@@ -40,4 +40,4 @@ in parallel with it. $P$ does not change, and the source current falls by the fa
 
 **Code.** `correction_capacitor` in `src/ac_power.c`.
 
-**Check.** `test_correction`: for 200 random R–L loads at 50 or 60 Hz and random targets the solved circuit has the target power factor, the same $P$ and the predicted current within $10^{-9}$; for 50 loads corrected to 1, a capacitor 1 % larger or smaller gives more current. `test_correction_refuses`: bad arguments and targets that need no capacitor are refused.
+**Check.** `test_correction`: for 200 random R–L loads at 50 or 60 Hz and random targets the solved circuit has the target power factor, the same $P$ and the predicted current within $10^{-9}$; for 50 loads corrected to 1, a capacitor 1 % larger or smaller gives more current. Measured: within $4.5 \times 10^{-16}$. `test_correction_refuses`: bad arguments and targets that need no capacitor are refused.

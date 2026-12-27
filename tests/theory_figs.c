@@ -1,23 +1,22 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every node voltage and current is computed by src/circuit.c; nothing is drawn by hand. */
+ * The figures of docs/theory/01-nodal-analysis.md are here, those of the other pages in
+ * tests/figs_<model>.c. Every value is computed by the models of src/; nothing is drawn by hand. */
 #include "../src/circuit.h"
 #include "../src/svg.h"
+#include "figs.h"
+#include "helpers.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 
-enum { MAXN = 48, MAXE = 128, NLINE = 200, NDOT = 25, NNET = 200 };
+enum { NLINE = 200, NDOT = 25, NNET = 200 };
 
-#define R(a, b, ohm) {CIRCUIT_RESISTOR, a, b, ohm}
-#define V(a, b, volt) {CIRCUIT_VSOURCE, a, b, volt}
-#define I(a, b, amp) {CIRCUIT_ISOURCE, a, b, amp}
-
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -84,7 +83,7 @@ static int bridge(void)
     };
     Chart ch = {"Wheatstone bridge node voltages", "lower right arm, node 3 to ground (ohm)",
                 "node voltage (V)", 0, 1000, 0, 15, "balanced at 600 ohm", 600, 5};
-    return svg_plot(path("bridge.svg"), &ch, s, 4);
+    return svg_plot(fig_path("bridge.svg"), &ch, s, 4);
 }
 
 /* S02: log2 of the node voltages of a 24-node R-2R ladder. */
@@ -124,47 +123,11 @@ static int ladder(void)
                    {"mna_solve", kx, dy, N, "#d62728", SVG_DOTS}};
     Chart ch = {"Node voltages of an R-2R ladder", "node k", "log2 (v_k / 1 V)", 0, N + 1, -20, 5,
                 NULL, 0, 5};
-    return svg_plot(path("ladder.svg"), &ch, s, 2);
+    return svg_plot(fig_path("ladder.svg"), &ch, s, 2);
 }
 
-/* The random networks of tests/test_circuit.c, with the same seed and the same draws. */
-static unsigned long long seed = 20261226ULL;
-static double uniform(void)
-{
-    seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
-    return (double)(seed >> 11) / 9007199254740992.0;
-}
-
-static int pick(int n)
-{
-    int k = (int)(uniform() * n);
-    return k < n ? k : n - 1;
-}
-
-static int random_network(int n, Element *el)
-{
-    int count = 0;
-    for (int k = 1; k < n; k++) {
-        el[count++] = (Element)R(k, pick(k), pow(10, 1 + 4 * uniform()));
-    }
-    for (int x = 0; x < n / 2; x++) {
-        int a = pick(n), b = pick(n - 1);
-        b += b >= a;
-        el[count++] = (Element)R(a, b, pow(10, 1 + 4 * uniform()));
-    }
-    el[count++] = (Element)V(1 + pick(n - 1), 0, 40 * uniform() - 20);
-    int c = 1 + pick(n - 1), d = 1 + pick(n - 2);
-    d += d >= c;
-    el[count++] = (Element)V(c, d, 40 * uniform() - 20);
-    for (int x = 0; x < 2; x++) {
-        int a = pick(n), b = pick(n - 1);
-        b += b >= a;
-        el[count++] = (Element)I(a, b, 0.02 * uniform() - 0.01);
-    }
-    return count;
-}
-
-/* S03: current-law residual and power imbalance of the random networks. */
+/* S03: current-law residual and power imbalance of the random networks of tests/test_circuit.c, with
+ * the same seed and the same draws. */
 static int balance(void)
 {
     static double nx[NNET], ky[NNET], py[NNET], tx[2], ty[2];
@@ -209,7 +172,7 @@ static int balance(void)
                    {"tolerance 1e-12", tx, ty, 2, "#888888", SVG_LINE}};
     Chart ch = {"Kirchhoff residuals and power balance of random networks", "number of nodes",
                 "log10 relative residual", 0, 48, -18, -10, NULL, 0, 4};
-    return svg_plot(path("balance.svg"), &ch, s, 3);
+    return svg_plot(fig_path("balance.svg"), &ch, s, 3);
 }
 
 int main(int argc, char **argv)
@@ -219,14 +182,15 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = bridge() | ladder() | balance();
+    int bad = bridge() | ladder() | balance() | figs_transient() | figs_equivalent() |
+              figs_power() | figs_filter() | figs_ac_power();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;

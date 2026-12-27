@@ -3,6 +3,7 @@
  * Every node voltage and current is computed by src/circuit.c; nothing is drawn by hand. */
 #include "../src/circuit.h"
 #include "../src/svg.h"
+#include "helpers.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -11,11 +12,7 @@
 static char dir[512];
 static FILE *values;
 
-enum { MAXN = 48, MAXE = 128, NLINE = 200, NDOT = 25, NNET = 200 };
-
-#define R(a, b, ohm) {CIRCUIT_RESISTOR, a, b, ohm}
-#define V(a, b, volt) {CIRCUIT_VSOURCE, a, b, volt}
-#define I(a, b, amp) {CIRCUIT_ISOURCE, a, b, amp}
+enum { NLINE = 200, NDOT = 25, NNET = 200 };
 
 static const char *path(const char *name)
 {
@@ -127,44 +124,8 @@ static int ladder(void)
     return svg_plot(path("ladder.svg"), &ch, s, 2);
 }
 
-/* The random networks of tests/test_circuit.c, with the same seed and the same draws. */
-static unsigned long long seed = 20261226ULL;
-static double uniform(void)
-{
-    seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
-    return (double)(seed >> 11) / 9007199254740992.0;
-}
-
-static int pick(int n)
-{
-    int k = (int)(uniform() * n);
-    return k < n ? k : n - 1;
-}
-
-static int random_network(int n, Element *el)
-{
-    int count = 0;
-    for (int k = 1; k < n; k++) {
-        el[count++] = (Element)R(k, pick(k), pow(10, 1 + 4 * uniform()));
-    }
-    for (int x = 0; x < n / 2; x++) {
-        int a = pick(n), b = pick(n - 1);
-        b += b >= a;
-        el[count++] = (Element)R(a, b, pow(10, 1 + 4 * uniform()));
-    }
-    el[count++] = (Element)V(1 + pick(n - 1), 0, 40 * uniform() - 20);
-    int c = 1 + pick(n - 1), d = 1 + pick(n - 2);
-    d += d >= c;
-    el[count++] = (Element)V(c, d, 40 * uniform() - 20);
-    for (int x = 0; x < 2; x++) {
-        int a = pick(n), b = pick(n - 1);
-        b += b >= a;
-        el[count++] = (Element)I(a, b, 0.02 * uniform() - 0.01);
-    }
-    return count;
-}
-
-/* S03: current-law residual and power imbalance of the random networks. */
+/* S03: current-law residual and power imbalance of the random networks of tests/test_circuit.c, with
+ * the same seed and the same draws. */
 static int balance(void)
 {
     static double nx[NNET], ky[NNET], py[NNET], tx[2], ty[2];

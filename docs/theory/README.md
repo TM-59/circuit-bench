@@ -5,7 +5,7 @@ Why the models are correct, from the repository alone: every law and formula the
 - Conventions: SI units; node 0 is ground ($v_0 = 0$); every element has two terminals $a$ and $b$, and its current $i$ is counted from $a$ through the element to $b$, so its voltage $v_a - v_b$ and its current follow the passive sign convention (an element with $(v_a - v_b)\,i < 0$ delivers power). A voltage source of value $E$ holds $v_a - v_b = E$; a current source of value $J$ drives $i = J$ from $a$ through itself to $b$.
 - The reference values are solved by hand (series and parallel reduction, a Thevenin equivalent, the voltage halving of a ladder) and written out in the tests independently of `src/circuit.c`.
 - Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
-- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a legend covers data, a referenced function or test no longer exists, or a public function is missing from the tables below.
 
 ## Pages
 

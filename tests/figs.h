@@ -14,5 +14,6 @@ const char *fig_path(const char *name);
 int figs_transient(void);
 int figs_equivalent(void);
 int figs_power(void);
+int figs_filter(void);
 
 #endif

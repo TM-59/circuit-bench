@@ -19,3 +19,6 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | load-power.svg | bridge, load in the middle | peak at 141.666667 ohm (Rth = 141.666667), 44.117647059 mW (Vth^2 / 4 Rth = 44.117647059 mW) |
 | power-curve.svg | load of 50 ohm on 50 ohm | power 1.000000 of the maximum, efficiency 0.500000 |
 | power-curve.svg | load of 5000 ohm on 50 ohm | power 0.039212 of the maximum, efficiency 0.990099 |
+| sallen-key.svg | designed for 1 kHz and Q = 0.500000 | circuit: fc = 1000.000000000 Hz, Q = 0.500000000; -6.0206 dB at fc, -80.0009 dB at 100 fc |
+| sallen-key.svg | designed for 1 kHz and Q = 0.707107 | circuit: fc = 1000.000000000 Hz, Q = 0.707106781; -3.0103 dB at fc, -80.0000 dB at 100 fc |
+| sallen-key.svg | designed for 1 kHz and Q = 3.000000 | circuit: fc = 1000.000000000 Hz, Q = 3.000000000; 9.5424 dB at fc, -79.9992 dB at 100 fc |

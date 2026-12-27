@@ -61,6 +61,18 @@ A load takes $P = V_\text{th}^2 R_L / (R_\text{th} + R_L)^2$, the most at $R_L =
 | The same: height of the peak | within $4.0 \times 10^{-13}$ | $V_\text{th}^2 / 4R_\text{th}$ | 10⁻⁶ |
 | 1000 random sources and loads: power and efficiency | within $1.2 \times 10^{-14}$ | $4x/(1+x)^2$, $x/(1+x)$ | 10⁻¹² |
 
+### Active filters with op-amps
+
+`ac_solve` solves a circuit of resistors, capacitors, inductors, sources and ideal op-amps at one frequency with phasors. The Sallen–Key low-pass built with it has the gain $H = K / (1 - x^2 + jx/Q)$, $x = f/f_c$ ([src/ac.c](src/ac.c), [src/filter.c](src/filter.c), theory in [docs/theory/05-sallen-key.md](docs/theory/05-sallen-key.md)).
+
+![Gain of three Sallen-Key filters against frequency](docs/theory/figures/sallen-key.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 1000 random filters: frequency where the solved circuit has −90° | within $3.8 \times 10^{-15}$ | $f_c = 1 / 2\pi\sqrt{R_1 R_2 C_1 C_2}$ | 10⁻⁹ |
+| The same: gain there over the gain far below | within $1.2 \times 10^{-11}$ | $Q$ of the design formula | 10⁻⁹ |
+| 1000 random filters and frequencies: $H$ | within $4.3 \times 10^{-13}$ | the transfer function | 10⁻⁹ |
+
 ## Running
 
 ```sh
@@ -75,7 +87,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Electrical circuits and power electronics: Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
+Electrical circuits and power electronics: AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
 
 ## License
 

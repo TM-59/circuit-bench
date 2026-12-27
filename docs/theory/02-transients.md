@@ -12,7 +12,7 @@ From $v_0 = 0$ this is $v_C = E\,(1 - e^{-t/\tau})$. In any circuit of resistors
 
 ![Capacitor voltage and inductor current after a step](figures/transient.svg)
 
-*Figure: capacitor voltage ($R = 1$ kΩ, $C = 1$ µF) charging from 0 V and discharging from 1 V, and the current of an inductor ($R = 1$ kΩ, $L = 0.5$ H) in units of $E/R$, from `transient_run` (dots, every 125th of 2000 steps) and the exponentials (lines).*
+*Figure: capacitor voltage ($R = 1$ kΩ, $C = 1$ µF) charging from 0 V and discharging from 1 V, and the current of an inductor ($R = 1$ kΩ, $L = 0.5$ H) after 0.6 V is applied, from `transient_run` (dots, every 125th of 2000 steps) and the exponentials (lines).*
 
 **Assumptions and where they break.** Ideal linear elements: no leakage, no series resistance in the capacitor, no saturation or winding resistance in the inductor. The source switches instantly. With two or more energy stores the response is a sum of exponentials, or of damped oscillations; the simulation covers those too, this statement does not.
 
@@ -20,7 +20,7 @@ From $v_0 = 0$ this is $v_C = E\,(1 - e^{-t/\tau})$. In any circuit of resistors
 
 **Code.** `transient_run` in `src/transient.c`.
 
-**Check.** `test_rc_exponential` and `test_rl_exponential`: for 200 random circuits each ($R$ over four decades, $\tau$ over many more, random source and initial value) the simulated waveform is within $1 \times 10^{-6}$ of the exponential at all 2001 times of five time constants, relative to the sum of its initial and final size. `test_rc_network`: the same for 200 capacitors behind a loaded divider, with $\tau = (R_3 + R_1 \parallel R_2)\,C$.
+**Check.** `test_rc_exponential` and `test_rl_exponential`: for 200 random circuits each ($R$ over four decades, $\tau$ over many more, random source and initial value) the simulated waveform is within $1 \times 10^{-6}$ of the exponential at all 2001 times of five time constants, relative to the sum of its initial and final size. `test_rc_network`: the same for 200 capacitors behind a loaded divider, with $\tau = (R_3 + R_1 \parallel R_2)\,C$. Measured: within $1.9 \times 10^{-7}$ in all three.
 
 ## S05 — The trapezoidal rule: error $(h/\tau)^2 / 12e$
 
@@ -44,4 +44,4 @@ to leading order, at $t = \tau$; halving the step divides it by four.
 
 **Code.** `transient_run` in `src/transient.c` builds the companion circuit of every step and calls `mna_solve`.
 
-**Check.** `test_trapezoidal_order`: for $h$ from $\tau/20$ to $\tau/640$, halved each time, the measured order is within 0.02 of 2 and, from $\tau/40$ on, the error is within 1 % of the formula. `test_transient_refuses`: nine bad inputs are refused, among them a capacitor in parallel with a voltage source.
+**Check.** `test_trapezoidal_order`: for $h$ from $\tau/20$ to $\tau/640$, halved each time, the measured order is within 0.02 of 2 and, from $\tau/40$ on, the error is within 1 % of the formula. `test_transient_refuses`: nine bad inputs are refused, among them a capacitor in parallel with a voltage source. Measured: order within 0.0003 of 2 and error within 0.007 % of the formula.

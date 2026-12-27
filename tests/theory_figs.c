@@ -1,8 +1,10 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every node voltage and current is computed by src/circuit.c; nothing is drawn by hand. */
+ * The figures of docs/theory/01-nodal-analysis.md are here, those of the other pages in
+ * tests/figs_<model>.c. Every value is computed by the models of src/; nothing is drawn by hand. */
 #include "../src/circuit.h"
 #include "../src/svg.h"
+#include "figs.h"
 #include "helpers.h"
 
 #include <math.h>
@@ -10,11 +12,11 @@
 #include <string.h>
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 
 enum { NLINE = 200, NDOT = 25, NNET = 200 };
 
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -81,7 +83,7 @@ static int bridge(void)
     };
     Chart ch = {"Wheatstone bridge node voltages", "lower right arm, node 3 to ground (ohm)",
                 "node voltage (V)", 0, 1000, 0, 15, "balanced at 600 ohm", 600, 5};
-    return svg_plot(path("bridge.svg"), &ch, s, 4);
+    return svg_plot(fig_path("bridge.svg"), &ch, s, 4);
 }
 
 /* S02: log2 of the node voltages of a 24-node R-2R ladder. */
@@ -121,7 +123,7 @@ static int ladder(void)
                    {"mna_solve", kx, dy, N, "#d62728", SVG_DOTS}};
     Chart ch = {"Node voltages of an R-2R ladder", "node k", "log2 (v_k / 1 V)", 0, N + 1, -20, 5,
                 NULL, 0, 5};
-    return svg_plot(path("ladder.svg"), &ch, s, 2);
+    return svg_plot(fig_path("ladder.svg"), &ch, s, 2);
 }
 
 /* S03: current-law residual and power imbalance of the random networks of tests/test_circuit.c, with
@@ -170,7 +172,7 @@ static int balance(void)
                    {"tolerance 1e-12", tx, ty, 2, "#888888", SVG_LINE}};
     Chart ch = {"Kirchhoff residuals and power balance of random networks", "number of nodes",
                 "log10 relative residual", 0, 48, -18, -10, NULL, 0, 4};
-    return svg_plot(path("balance.svg"), &ch, s, 3);
+    return svg_plot(fig_path("balance.svg"), &ch, s, 3);
 }
 
 int main(int argc, char **argv)
@@ -180,14 +182,14 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = bridge() | ladder() | balance();
+    int bad = bridge() | ladder() | balance() | figs_transient();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;

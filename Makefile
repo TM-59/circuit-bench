@@ -5,6 +5,7 @@ PYTHON  ?= python3
 
 MODEL   := $(filter-out src/svg.c,$(wildcard src/*.c))
 HEADERS := $(wildcard src/*.h)
+FIGS    := tests/theory_figs.c $(wildcard tests/figs_*.c)
 TESTS   := $(patsubst tests/%.c,%,$(wildcard tests/test_*.c))
 
 .PHONY: all test check clean theory-figs theory-check
@@ -18,8 +19,8 @@ test: $(TESTS)
 	@set -e; for t in $(TESTS); do echo "== $$t"; ./$$t; done
 
 # Regenerates the figures of docs/theory and docs/theory/figures/values.md.
-theory_figs: $(MODEL) src/svg.c tests/theory_figs.c $(HEADERS) tests/helpers.h
-	$(CC) $(CFLAGS) -o $@ $(MODEL) src/svg.c tests/theory_figs.c $(LDLIBS)
+theory_figs: $(MODEL) src/svg.c $(FIGS) $(HEADERS) tests/figs.h tests/helpers.h
+	$(CC) $(CFLAGS) -o $@ $(MODEL) src/svg.c $(FIGS) $(LDLIBS)
 
 theory-figs: theory_figs
 	mkdir -p docs/theory/figures

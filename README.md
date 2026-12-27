@@ -26,6 +26,17 @@ What `make test` compares with theory (measured on the current code):
 | The same networks: Tellegen's power balance | largest imbalance $9.8 \times 10^{-14}$ | $\sum_k (v_{a_k} - v_{b_k})\, i_k = 0$ | 10⁻¹² |
 | Solvability | 4 of 4 well-posed circuits solved; 4 singular circuits and 5 bad inputs refused | unique exactly when every node reaches ground and the sources form no loop | exact |
 
+### RC and RL transients
+
+`transient_run` turns every capacitor into a resistor $h/2C$ and every inductor into a resistor $2L/h$, each with a current source that carries its past (the trapezoidal rule), and lets `mna_solve` do each step. With one capacitor or inductor the waveform is an exponential with $\tau = RC$ or $L/R$ ([src/transient.c](src/transient.c), theory in [docs/theory/02-transients.md](docs/theory/02-transients.md)).
+
+![Capacitor voltage and inductor current after a step](docs/theory/figures/transient.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 600 random RC and RL circuits, 2000 steps over $5\tau$ | within $1.9 \times 10^{-7}$ of the initial and final size | the exponential | 10⁻⁶ |
+| Largest error for $h = \tau/40$ to $\tau/640$ | within 0.007 % | $(h/\tau)^2 / 12e$ | 1 % |
+
 ## Running
 
 ```sh
@@ -40,7 +51,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Electrical circuits and power electronics: Modified nodal analysis solver, RC and RL transients, Thevenin and Norton equivalents, Maximum power transfer, Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
+Electrical circuits and power electronics: Modified nodal analysis solver, Thevenin and Norton equivalents, Maximum power transfer, Active filters with op-amps, AC phasor analysis and power factor, Buck converter averaged model, Three-phase power, Transmission line reflections.
 
 ## License
 

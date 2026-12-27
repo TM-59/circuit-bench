@@ -10,6 +10,7 @@ Why the models are correct, from the repository alone: every law and formula the
 ## Pages
 
 1. [Modified nodal analysis](01-nodal-analysis.md) — Kirchhoff's laws as one linear system, hand-solved networks, the R–2R ladder, and when the system has a unique solution
+2. [RC and RL transients](02-transients.md) — the exponential with time constant $RC$ or $L/R$, and the error of the trapezoidal rule
 
 ## How the pieces depend on each other
 
@@ -17,6 +18,8 @@ Why the models are correct, from the repository alone: every law and formula the
 flowchart TD
     S01["S01 KCL + KVL + Ohm as one linear system: hand-solved networks"] --> S02["S02 R-2R ladder: v_k = E / 2^(k-1)"]
     S01 --> S03["S03 unique exactly when every node reaches ground and no voltage sources form a loop; KCL and power balance hold"]
+    S01 --> S04["S04 RC and RL: one exponential with tau = RC or L/R"]
+    S04 --> S05["S05 trapezoidal rule: largest error (h/tau)^2 / 12e"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -26,6 +29,8 @@ flowchart TD
 | S01 | Kirchhoff's current law at every node, Kirchhoff's voltage law through the node voltages and Ohm's law form the linear system $\begin{bmatrix} G & B \\ B^\mathsf{T} & 0 \end{bmatrix} \begin{bmatrix} v \\ j \end{bmatrix} = \begin{bmatrix} s \\ e \end{bmatrix}$; its solution gives the node voltages and source currents found by hand for a divider, a current-driven network, an unbalanced Wheatstone bridge and a floating voltage source | [1](01-nodal-analysis.md) | `figures/bridge.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_hand_solved_networks` |
 | S02 | In an R–2R ladder driven by $E$ the node voltages halve at every step, $v_k = E / 2^{k-1}$, and the source current is $E / R$ | [1](01-nodal-analysis.md) | `figures/ladder.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_r2r_ladder` |
 | S03 | The system has a unique solution exactly when every node is joined to ground by resistors and voltage sources and the voltage sources form no loop; the solution then satisfies Kirchhoff's current law at every node and Tellegen's power balance $\sum_k (v_{a_k} - v_{b_k})\, i_k = 0$ | [1](01-nodal-analysis.md) | `figures/balance.svg` | `src/circuit.c#mna_solve` | `tests/test_circuit.c#test_kcl_and_power_balance`, `tests/test_circuit.c#test_rejects_singular_circuits` |
+| S04 | $v_C = E + (v_0 - E)\,e^{-t/RC}$ and $i_L = E/R + (i_0 - E/R)\,e^{-tR/L}$; with one capacitor in a resistive circuit $R$ is the resistance it sees | [2](02-transients.md) | `figures/transient.svg` | `src/transient.c#transient_run` | `tests/test_transient.c#test_rc_exponential`, `tests/test_transient.c#test_rl_exponential`, `tests/test_transient.c#test_rc_network` |
+| S05 | The trapezoidal rule turns a capacitor into a resistor $h/2C$ and an inductor into a resistor $2L/h$, each with a current source; its largest error on the exponential is $(h/\tau)^2 / 12e$ | [2](02-transients.md) | `figures/trapezoidal.svg` | `src/transient.c#transient_run` | `tests/test_transient.c#test_trapezoidal_order` |
 
 ## Checks and tolerances
 
@@ -37,6 +42,9 @@ A voltage error is $\max_n \lvert v_n - v_n^\text{hand} \rvert$ over all nodes, 
 | `test_r2r_ladder` | ladders of 4, 12 and 24 nodes driven by 10 V: the voltage error against $E / 2^{k-1}$ on every node and the source current against $E / R$; all three solved | 10⁻¹²; 10⁻¹²; exact |
 | `test_kcl_and_power_balance` | 200 random connected networks of 3 to 40 nodes with resistors from 10 Ω to 100 kΩ, one grounded and one floating voltage source and two current sources: the largest current-law residual over all nodes, divided by the largest element current, and $\lvert \sum_k (v_{a_k} - v_{b_k}) i_k \rvert / \sum_k \lvert (v_{a_k} - v_{b_k}) i_k \rvert$; all 200 networks solved and compared | 10⁻¹²; 10⁻¹²; exact |
 | `test_rejects_singular_circuits` | four solvable circuits that look risky (a current source in series with a resistor, a node held only by a voltage source, a 0 V source, a source between two non-ground nodes) return 0; a floating node, a node held only by a current source, two sources in parallel, a source across one node, a non-positive, a not-a-number and an infinite resistance, a terminal out of range and fewer than two nodes return $-1$ | exact |
+| `test_rc_exponential`, `test_rl_exponential`, `test_rc_network` | 200 random circuits each, 2000 steps over five time constants: the waveform against the exponential at all 2001 times, over the sum of the initial and final size | 10⁻⁶ |
+| `test_trapezoidal_order` | $h = \tau/20$ to $\tau/640$: order of the largest error at each halving against 2; the error against $(h/\tau)^2 / 12e$ from $\tau/40$ on | 0.02; 1 % |
+| `test_transient_refuses` | a good circuit runs; nine bad durations, step counts and stores return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
